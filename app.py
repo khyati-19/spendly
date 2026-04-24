@@ -1,6 +1,18 @@
-from flask import Flask, render_template
+import os
+from flask import Flask, render_template, g
+from database.db import init_db, seed_db
 
 app = Flask(__name__)
+
+os.makedirs(app.instance_path, exist_ok=True)
+app.config['DATABASE'] = os.path.join(app.instance_path, 'spendly.db')
+
+
+@app.teardown_appcontext
+def close_db(exception):
+    db = g.pop('db', None)
+    if db is not None:
+        db.close()
 
 
 # ------------------------------------------------------------------ #
@@ -54,6 +66,11 @@ def edit_expense(id):
 @app.route("/expenses/<int:id>/delete")
 def delete_expense(id):
     return "Delete expense — coming in Step 9"
+
+
+with app.app_context():
+    init_db()
+    seed_db()
 
 
 if __name__ == "__main__":
